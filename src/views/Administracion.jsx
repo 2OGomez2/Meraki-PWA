@@ -20,7 +20,6 @@ import {
   collection,
   doc,
   setDoc,
-  addDoc,
   updateDoc,
   deleteDoc,
   onSnapshot,
@@ -269,6 +268,7 @@ function SubSeccionDashboard({ ventas, gastos, metas }) {
   const [modalMesAbierto, setModalMesAbierto] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMetaInput(metas[fechaFiltro] || "");
   }, [fechaFiltro, metas]);
 

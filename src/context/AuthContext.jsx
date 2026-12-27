@@ -1,10 +1,14 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { auth, db } from '../firebaseConfig';
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import React, { createContext, useContext, useEffect, useState } from "react";
+import { auth, db } from "../firebaseConfig";
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+} from "firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
 
 const AuthContext = createContext();
-
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }) => {
@@ -18,7 +22,7 @@ export const AuthProvider = ({ children }) => {
         setCurrentUser(user);
         try {
           // Consultar el rol del usuario en la colección 'users' de Firestore
-          const userDoc = await getDoc(doc(db, 'users', user.uid));
+          const userDoc = await getDoc(doc(db, "users", user.uid));
           if (userDoc.exists()) {
             setUserProfile(userDoc.data());
           } else {
@@ -46,14 +50,14 @@ export const AuthProvider = ({ children }) => {
     return signOut(auth);
   };
 
-  const isAdmin = userProfile?.role === 'admin';
+  const isAdmin = userProfile?.role === "admin";
 
   const value = {
     currentUser,
     userProfile,
     isAdmin,
     login,
-    logout
+    logout,
   };
 
   return (

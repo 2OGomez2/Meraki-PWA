@@ -1,16 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Save, PlusCircle } from "lucide-react";
+import { Save, PlusCircle, ChevronDown, ChevronRight } from "lucide-react";
 import Swal from "sweetalert2";
 
 // Recibe "productosMenu" que viene directo desde App.jsx
-export default function TomarOrden({
-  alCambiarVista,
-  alGuardarOrden,
-  productosMenu = [],
-}) {
+export default function TomarOrden({ alGuardarOrden, productosMenu = [] }) {
   const [carrito, setCarrito] = useState([]);
   const [cliente, setCliente] = useState("");
   const [busqueda, setBusqueda] = useState("");
+  const [categoriaAbierta, setCategoriaAbierta] = useState(null);
 
   const carritoRef = useRef(carrito);
   useEffect(() => {
@@ -254,13 +251,8 @@ export default function TomarOrden({
             const total = Object.values(ade).reduce((a, b) => a + b, 0);
             const ex = Math.max(0, total - maxGratisBase);
             const arrayAderezosFormateados = Object.entries(ade)
-              .filter(([_, c]) => c > 0)
+              .filter(([, c]) => c > 0)
               .map(([n, c]) => `${c}x ${n}`);
-
-            const sufijoSalsa =
-              arrayAderezosFormateados.length > 0
-                ? ` (${arrayAderezosFormateados.join(" + ")})`
-                : " (SIN ADEREZO)";
 
             return {
               id: `${prod.id || "alita"}-${Date.now()}-${i}-${Math.random()}`,
@@ -473,6 +465,13 @@ export default function TomarOrden({
     })
     .filter((cat) => cat.productos.length > 0);
 
+  // --- TOGGLE DEL ACORDEÓN ESTRICTO ---
+  const toggleCategoria = (nombreCategoria) => {
+    setCategoriaAbierta((prev) =>
+      prev === nombreCategoria ? null : nombreCategoria,
+    );
+  };
+
   return (
     <div
       className="flex flex-col h-[88vh] p-2"
@@ -526,8 +525,8 @@ export default function TomarOrden({
         />
       </div>
 
-      {/* 3. GRID DIRECTO DE PRODUCTOS */}
-      <div className="flex-1 overflow-y-auto pb-44 px-1 space-y-6 no-scrollbar">
+      {/* 3. GRID DIRECTO DE PRODUCTOS (ACORDEÓN ESTRICTO) */}
+      <div className="flex-1 overflow-y-auto pb-44 px-1 space-y-4 no-scrollbar">
         {menuFiltrado.length === 0 ? (
           <div
             className="text-center py-10 font-bold uppercase text-xs italic"
@@ -536,65 +535,79 @@ export default function TomarOrden({
             No se encontraron productos para tu búsqueda.
           </div>
         ) : (
-          menuFiltrado.map((cat) => (
-            <div key={cat.categoria} className="space-y-3">
-              <div
-                className="text-[12px] font-black uppercase tracking-widest pl-2 flex items-center gap-2"
-                style={{ color: "#4A4A4A" }}
-              >
-                <span
-                  className="text-white px-3 py-1 rounded-xl text-[10px] font-black shadow-sm"
-                  style={{
-                    backgroundColor: "#FF4081",
-                    fontFamily: '"Nunito", "Fredoka One", sans-serif',
-                  }}
-                >
-                  ⚡{" "}
-                  {cat.categoria === "Papas,Dedos de queso y Rollitos"
-                    ? "Papas y Dedos"
-                    : cat.categoria}
-                </span>
-                <div
-                  className="h-[2px] flex-1"
-                  style={{ backgroundColor: "#FFEBD9" }}
-                ></div>
-              </div>
+          menuFiltrado.map((cat) => {
+            const estaAbierta =
+              busqueda.trim() !== "" || categoriaAbierta === cat.categoria;
 
-              <div className="grid grid-cols-2 gap-3 pl-2">
-                {cat.productos.map((p) => (
-                  <button
-                    key={p.idFB || p.id}
-                    onClick={() => abrirConfiguracionProducto(p)}
-                    className="p-4 rounded-[2rem] border flex flex-col items-center justify-center h-28 transition-all"
+            return (
+              <div key={cat.categoria} className="space-y-3">
+                <button
+                  type="button"
+                  onClick={() => toggleCategoria(cat.categoria)}
+                  className="w-full text-[12px] font-black uppercase tracking-widest pl-2 pr-1 flex items-center gap-2 cursor-pointer active:scale-[0.99] transition-transform"
+                  style={{ color: "#4A4A4A" }}
+                >
+                  <span
+                    className="text-white px-4 py-2 rounded-xl text-[11px] font-black shadow-sm flex items-center gap-1.5"
                     style={{
-                      backgroundColor: "#FFEBD9",
-                      borderColor: "#FFEBD9",
-                      boxShadow: "0 4px 8px rgba(255, 180, 150, 0.15)",
+                      backgroundColor: "#FF4081",
+                      fontFamily: '"Nunito", "Fredoka One", sans-serif',
                     }}
                   >
-                    <span
-                      className="font-bold text-[11px] text-center uppercase mb-1 leading-tight tracking-tight"
-                      style={{
-                        color: "#4A4A4A",
-                        fontFamily: '"Nunito", sans-serif',
-                      }}
-                    >
-                      {p.nombre}
-                    </span>
-                    <span
-                      className="font-black text-sm"
-                      style={{
-                        color: "#E6144A",
-                        fontFamily: '"Fredoka One", "Nunito", sans-serif',
-                      }}
-                    >
-                      ${(p.precioUnitario || 0).toFixed(2)}
-                    </span>
-                  </button>
-                ))}
+                    ⚡{" "}
+                    {cat.categoria === "Papas,Dedos de queso y Rollitos"
+                      ? "Papas y Dedos"
+                      : cat.categoria}
+                    {estaAbierta ? (
+                      <ChevronDown size={14} strokeWidth={3} />
+                    ) : (
+                      <ChevronRight size={14} strokeWidth={3} />
+                    )}
+                  </span>
+                  <div
+                    className="h-[2px] flex-1"
+                    style={{ backgroundColor: "#FFEBD9" }}
+                  ></div>
+                </button>
+
+                {estaAbierta && (
+                  <div className="grid grid-cols-2 gap-3 pl-2">
+                    {cat.productos.map((p) => (
+                      <button
+                        key={p.idFB || p.id}
+                        onClick={() => abrirConfiguracionProducto(p)}
+                        className="p-4 rounded-[2rem] border flex flex-col items-center justify-center h-28 transition-all"
+                        style={{
+                          backgroundColor: "#FFEBD9",
+                          borderColor: "#FFEBD9",
+                          boxShadow: "0 4px 8px rgba(255, 180, 150, 0.15)",
+                        }}
+                      >
+                        <span
+                          className="font-bold text-[11px] text-center uppercase mb-1 leading-tight tracking-tight"
+                          style={{
+                            color: "#4A4A4A",
+                            fontFamily: '"Nunito", sans-serif',
+                          }}
+                        >
+                          {p.nombre}
+                        </span>
+                        <span
+                          className="font-black text-sm"
+                          style={{
+                            color: "#E6144A",
+                            fontFamily: '"Fredoka One", "Nunito", sans-serif',
+                          }}
+                        >
+                          ${(p.precioUnitario || 0).toFixed(2)}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
-            </div>
-          ))
+            );
+          })
         )}
       </div>
 
