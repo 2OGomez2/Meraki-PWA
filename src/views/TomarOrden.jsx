@@ -554,7 +554,7 @@ export default function TomarOrden({ alGuardarOrden, productosMenu = [] }) {
                       fontFamily: '"Nunito", "Fredoka One", sans-serif',
                     }}
                   >
-                    ⚡{" "}
+                    {" "}
                     {cat.categoria === "Papas,Dedos de queso y Rollitos"
                       ? "Papas y Dedos"
                       : cat.categoria}
